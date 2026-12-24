@@ -172,6 +172,18 @@ ul.shop li{margin:6px 0}
       </div>
     </details>
 
+    <details>
+      <summary>שינוי שם של תורן בסבב</summary>
+      <div class="form">
+        <label for="renPerson">איזה תורן</label>
+        <select id="renPerson"></select>
+        <label for="renName">השם החדש</label>
+        <input id="renName" maxlength="40" placeholder="שם">
+        <button class="btn" id="renBtn" type="button">שינוי שם</button>
+      </div>
+      <p class="note" style="margin:8px 0 0">השם משתנה בכל הסבב, בכל התאריכים של האדם הזה, ולא משנה את הסדר.</p>
+    </details>
+
     <h3>שינויים פעילים</h3>
     <ul class="plain changes" id="changes"></ul>
 
@@ -310,6 +322,10 @@ function renderAdmin(){
   fillSelect($('swapB'), duty, r => r.name);
   if(duty.length > 1 && $('swapA').value === $('swapB').value) $('swapB').value = duty[1].iso;
   fillSelect($('repDate'), duty, r => r.name);
+  const rp = $('renPerson'), prevRen = rp.value;
+  rp.textContent = '';
+  state.data.roster.forEach((n, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = n; rp.append(o); });
+  if(prevRen !== '' && +prevRen < state.data.roster.length) rp.value = prevRen;
 
   const today = todayMs();
   const items = [];
@@ -355,6 +371,13 @@ const mutators = {
       const nameA = a.name, nameB = b.name;
       setOverride(d, isoA, nameB, a.base);
       setOverride(d, isoB, nameA, b.base);
+    };
+  },
+  rename(idx, oldName, newName){
+    return d => {
+      if(d.roster[idx] !== oldName) throw new Error('הרשימה השתנתה בינתיים, נסה שוב');
+      d.roster[idx] = newName;
+      Object.keys(d.overrides).forEach(k => { if(d.overrides[k] === oldName) d.overrides[k] = newName; });
     };
   },
   replace(iso, name){
@@ -471,6 +494,12 @@ $('swapBtn').addEventListener('click', () => {
   const a = $('swapA').value, b = $('swapB').value;
   if(!a || !b || a === b){ setStatus('צריך לבחור שני תאריכים שונים', 'err'); return; }
   save(mutators.swap(a, b), `החלפה בין ${fmt(toMs(a))} ל-${fmt(toMs(b))}`);
+});
+$('renBtn').addEventListener('click', () => {
+  const idx = +$('renPerson').value, oldName = state.data.roster[idx], name = $('renName').value.trim();
+  if(oldName === undefined || !name){ setStatus('צריך לכתוב שם חדש', 'err'); return; }
+  if(name === oldName){ setStatus('השם זהה לשם הקיים', 'err'); return; }
+  save(mutators.rename(idx, oldName, name), `שינוי שם: ${oldName} ל-${name}`).then(ok => { if(ok) $('renName').value = ''; });
 });
 $('repBtn').addEventListener('click', () => {
   const iso = $('repDate').value, name = $('repName').value.trim();

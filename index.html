@@ -10,12 +10,14 @@
 :root{
   --bg:#FAF6EE; --ink:#2A2117; --card:#FFFFFF; --line:#E4D9C4;
   --green:#1F4D36; --green-ink:#F3F8F4; --amber:#9A6410; --amber-bg:#FBEBD2; --muted:#7A6F5C;
+  --field:#FFFFFF; --danger:#A12B1F; --ok:#1F6B45;
 }
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){--bg:#1B1712;--ink:#EDE6D8;--card:#242019;--line:#3A3326;--green:#2F7552;--green-ink:#F3F8F4;--amber:#E0A648;--amber-bg:#2E2412;--muted:#A79A82;color-scheme:dark}
+  :root:not([data-theme="light"]){--bg:#1B1712;--ink:#EDE6D8;--card:#242019;--line:#3A3326;--green:#2F7552;--green-ink:#F3F8F4;--amber:#E0A648;--amber-bg:#2E2412;--muted:#A79A82;--field:#1B1712;--danger:#F08A7E;--ok:#7FD0A2;color-scheme:dark}
 }
-:root[data-theme="dark"]{--bg:#1B1712;--ink:#EDE6D8;--card:#242019;--line:#3A3326;--green:#2F7552;--green-ink:#F3F8F4;--amber:#E0A648;--amber-bg:#2E2412;--muted:#A79A82;color-scheme:dark}
+:root[data-theme="dark"]{--bg:#1B1712;--ink:#EDE6D8;--card:#242019;--line:#3A3326;--green:#2F7552;--green-ink:#F3F8F4;--amber:#E0A648;--amber-bg:#2E2412;--muted:#A79A82;--field:#1B1712;--danger:#F08A7E;--ok:#7FD0A2;color-scheme:dark}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Heebo',sans-serif;line-height:1.5}
 body{max-width:620px;margin:0 auto;padding-block:26px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1{font-family:'Frank Ruhl Libre',serif;font-size:1.7rem;margin:0 0 2px}
@@ -25,20 +27,44 @@ h1{font-family:'Frank Ruhl Libre',serif;font-size:1.7rem;margin:0 0 2px}
 .hero .label{font-size:.85rem;opacity:.85}
 .hero .name{font-family:'Frank Ruhl Libre',serif;font-size:2.2rem;font-weight:700;line-height:1.2}
 .hero .date{opacity:.9}
+.hero .heronote{margin-top:6px;font-size:.92rem;opacity:.95}
 .next{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.25);font-size:.95rem;opacity:.95}
 h2{font-size:1.05rem;margin:0 0 10px}
-ol{list-style:none;margin:0;padding:0}
-li.turn{min-width:0;display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+h3{font-size:.95rem;margin:18px 0 8px}
+ol,ul.plain{list-style:none;margin:0;padding:0}
+li.turn{min-width:0;display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
 li.turn:last-child{border-bottom:none}
-.chip{min-width:58px;text-align:center;background:var(--amber-bg);color:var(--amber);border-radius:7px;font-size:.82rem;padding:3px 8px}
-.who{flex:1;font-weight:500}
-.tag{font-size:.78rem;color:var(--muted)}
+.chip{min-width:58px;text-align:center;background:var(--amber-bg);color:var(--amber);border-radius:7px;font-size:.82rem;padding:3px 8px;margin-top:1px}
+.who{flex:1;min-width:0;font-weight:500;overflow-wrap:anywhere}
+.who small{display:block;font-weight:400;font-size:.82rem;color:var(--muted)}
+.tag{font-size:.78rem;color:var(--muted);white-space:nowrap;margin-top:3px}
 li.off .who{color:var(--muted);font-weight:400;font-style:italic}
 li.off .chip{background:transparent;color:var(--muted);border:1px dashed var(--line)}
 ul.shop{margin:0;padding:0 18px 0 0}
 ul.shop li{margin:6px 0}
 .note{color:var(--muted);font-size:.9rem;margin-top:12px}
 .foot{color:var(--muted);font-size:.8rem;text-align:center;margin-top:24px}
+.foot a{color:var(--muted)}
+/* ניהול */
+#admin details{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+#admin summary{cursor:pointer;font-weight:500}
+#admin summary:focus-visible,#admin a:focus-visible,#admin button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.form{display:grid;gap:8px;margin-top:10px}
+.form label{font-size:.85rem;color:var(--muted)}
+.form select,.form input,#login input{width:100%;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:inherit}
+.btn{font:inherit;font-weight:500;border:none;border-radius:8px;padding:9px 14px;background:var(--green);color:var(--green-ink);cursor:pointer}
+.btn[disabled]{opacity:.55;cursor:default}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.btn.small{padding:3px 9px;font-size:.82rem}
+.status{min-height:1.4em;font-size:.9rem;margin:0 0 10px}
+.status.err{color:var(--danger)}
+.status.ok{color:var(--ok)}
+.changes li{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.changes li:last-child{border-bottom:none}
+.changes .txt{flex:1;min-width:0;overflow-wrap:anywhere}
+.steps{margin:8px 0 0;padding:0 18px 0 0;font-size:.9rem;color:var(--muted)}
+.steps li{margin:4px 0}
+#tokenInput{direction:ltr;text-align:left}
 </style>
 </head>
 <body>
@@ -46,9 +72,10 @@ ul.shop li{margin:6px 0}
 <p class="sub">מועדון IGP · התורנות מתעדכנת אוטומטית כל שבוע</p>
 
 <div class="card hero">
-  <div class="label" id="heroLabel"></div>
+  <div class="label" id="heroLabel">טוען…</div>
   <div class="name" id="heroName"></div>
   <div class="date" id="heroDate"></div>
+  <div class="heronote" id="heroNote"></div>
   <div class="next" id="heroNext"></div>
 </div>
 
@@ -77,96 +104,392 @@ ul.shop li{margin:6px 0}
   <p class="note">יצירתיות מומלצת! ניתן לשנות, להוסיף או להחליף מצרכים לפי רצונכם. תיהנו ואל תשכחו לשתף רעיונות חדשים.</p>
 </div>
 
-<p class="foot">כדי לשנות שמות או סדר, עורכים את הרשימה בתחילת הסקריפט בקובץ index.html</p>
+<div class="card" id="admin" hidden>
+  <h2>ניהול התורנות</h2>
+
+  <div id="login">
+    <p class="note" style="margin-top:0">כדי לשנות את הלוח צריך להתחבר פעם אחת מהמכשיר הזה, עם מפתח גישה (טוקן) מ-GitHub. כל השאר רואים את האתר בלי אפשרות עריכה.</p>
+    <details>
+      <summary>איך יוצרים מפתח גישה</summary>
+      <ol class="steps">
+        <li>נכנסים ל-GitHub ← Settings ← Developer settings ← Personal access tokens ← <b>Fine-grained tokens</b> ← Generate new token.</li>
+        <li>ב-Repository access בוחרים <b>Only select repositories</b> ואת הריפו <b>food-shift-igp</b> בלבד.</li>
+        <li>ב-Permissions ← Repository permissions מגדירים <b>Contents: Read and write</b>.</li>
+        <li>יוצרים, מעתיקים את המפתח ומדביקים כאן.</li>
+      </ol>
+    </details>
+    <div class="form">
+      <label for="tokenInput">מפתח גישה</label>
+      <input id="tokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+      <button class="btn" id="loginBtn" type="button">התחברות</button>
+    </div>
+  </div>
+
+  <div id="tools" hidden>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+
+    <details>
+      <summary>ביטול שבוע (אימון שהתבטל, אין תורן)</summary>
+      <div class="form">
+        <label for="skipDate">איזה שבוע</label>
+        <select id="skipDate"></select>
+        <label for="skipNote">סיבה (מוצגת באתר)</label>
+        <input id="skipNote" maxlength="80" placeholder="למשל: האימון התבטל">
+        <button class="btn" id="skipBtn" type="button">ביטול השבוע, כולם זזים שבוע קדימה</button>
+      </div>
+    </details>
+
+    <details>
+      <summary>הערה לתאריך (מבחן, אירוע, התורן נשאר)</summary>
+      <div class="form">
+        <label for="noteDate">איזה שבוע</label>
+        <select id="noteDate"></select>
+        <label for="noteText">הערה</label>
+        <input id="noteText" maxlength="80" placeholder="למשל: מבחן גישוש באותו יום">
+        <button class="btn" id="noteBtn" type="button">הוספת הערה</button>
+      </div>
+    </details>
+
+    <details>
+      <summary>החלפה בין שני תורנים</summary>
+      <div class="form">
+        <label for="swapA">תורן ראשון</label>
+        <select id="swapA"></select>
+        <label for="swapB">מתחלף עם</label>
+        <select id="swapB"></select>
+        <button class="btn" id="swapBtn" type="button">החלפה</button>
+      </div>
+    </details>
+
+    <details>
+      <summary>מחליף לתורן אחד</summary>
+      <div class="form">
+        <label for="repDate">איזה שבוע</label>
+        <select id="repDate"></select>
+        <label for="repName">שם המחליף</label>
+        <input id="repName" maxlength="40" placeholder="שם">
+        <button class="btn" id="repBtn" type="button">הצבת מחליף</button>
+      </div>
+    </details>
+
+    <h3>שינויים פעילים</h3>
+    <ul class="plain changes" id="changes"></ul>
+
+    <p style="margin:16px 0 0"><button class="btn ghost small" id="logoutBtn" type="button">התנתקות מהמכשיר הזה</button></p>
+  </div>
+</div>
+
+<p class="foot"><a href="#admin" id="adminLink">ניהול (למארגן)</a></p>
 
 <script>
-// ===== הגדרות – כאן עורכים =====
-// סדר הסבב. אחרי השם האחרון הסבב חוזר לראשון.
-// שם אחד בכל שורה, בין גרשיים, ופסיק בסוף השורה. התאריך אחרי // הוא רק הערה.
-const ROSTER = [
-  "שרון",                    // 30.10.26
-  "שלמה",                    // 6.11
-  "אבי",                     // 13.11
-  "מיימון",                  // 20.11
-  "יקיריקו (יקיר חג׳אג׳)",   // 27.11
-  "לינה",                    // 4.12
-  "חליל",                    // 11.12
-  "קטי",                     // 18.12
-  "ענת",                     // 25.12
-  "אולגה",                   // 1.1.27
-  "יקיר חג׳אג׳",             // 8.1
-  "הגר",                     // 15.1
-  "יקיריקו",                 // 22.1
-  "יבגני",                   // 29.1
-  "עירית",                   // 5.2
-  "ברק",                     // 12.2
-  "שוקי",                    // 19.2
-  "יורי"                     // 26.2 (השם האחרון בלי פסיק)
-];
-// תאריך התורנות של השם הראשון ברשימה (שנה, חודש מינוס 1, יום): 30.10.2026
-const ANCHOR = Date.UTC(2026, 9, 30);
-
-// שבועות בלי תורן. כל השמות אחרי התאריך נדחים אוטומטית בשבוע.
-// להוספה: שורה חדשה בפורמט Date.UTC(שנה, חודש מינוס 1, יום), "סיבה"
-const SKIPS = [
-  [Date.UTC(2026, 10, 6), "אליפות ישראל בגישוש – אין תורן"],
-];
-// =================================
+// ===== נתוני ברירת מחדל =====
+// האתר קורא את הנתונים מהקובץ data.json שבאותו ריפו. הנתונים כאן משמשים רק אם הקובץ לא נטען.
+const DEFAULT_DATA = {
+  anchor: "2026-10-30",
+  roster: ["שרון","שלמה","אבי","מיימון","יקיריקו (יקיר חג׳אג׳)","לינה","חליל","קטי","ענת","אולגה",
+           "יקיר חג׳אג׳","הגר","יקיריקו","יבגני","עירית","ברק","שוקי","יורי"],
+  skips: [{date:"2026-11-06", note:"אליפות ישראל בגישוש – אין תורן"}],
+  notes: [],
+  overrides: {}
+};
+// =============================
 
 const DAY = 86400000;
-const el = id => document.getElementById(id);
-
-function todayUTC(){
+const $ = id => document.getElementById(id);
+const toMs = iso => { const [y,m,d] = iso.split('-').map(Number); return Date.UTC(y, m-1, d); };
+const toIso = ms => new Date(ms).toISOString().slice(0,10);
+const fmt = ms => { const d = new Date(ms); return `${d.getUTCDate()}.${d.getUTCMonth()+1}.${String(d.getUTCFullYear()).slice(2)}`; };
+const fmtLong = ms => new Date(ms).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+function todayMs(){
   // תאריך היום בישראל, כדי שהחישוב לא יושפע מאזור הזמן של המכשיר
   const [y,m,d] = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jerusalem'}).split('-').map(Number);
   return Date.UTC(y, m-1, d);
 }
-function fmt(ms){
-  const d = new Date(ms);
-  return `${d.getUTCDate()}.${d.getUTCMonth()+1}.${String(d.getUTCFullYear()).slice(2)}`;
-}
-function fmtLong(ms){
-  return new Date(ms).toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
-}
 
-const N = ROSTER.length;
-const today = todayUTC();
-const skipMap = new Map(SKIPS);
+function normalize(d){
+  const ok = d && Array.isArray(d.roster) && d.roster.length && typeof d.anchor === 'string';
+  const base = ok ? d : DEFAULT_DATA;
+  return {
+    anchor: base.anchor,
+    roster: base.roster.slice(),
+    skips: Array.isArray(base.skips) ? base.skips.map(s => ({date:s.date, note:s.note})) : [],
+    notes: Array.isArray(base.notes) ? base.notes.map(n => ({date:n.date, text:n.text})) : [],
+    overrides: (base.overrides && typeof base.overrides === 'object') ? {...base.overrides} : {}
+  };
+}
 
 // בונה את הלוח: כל יום שישי מקבל את השם הבא בסבב, חוץ מימים שבהם אין תורן.
-// מחזיק את התורנות הקרובה ועוד N-1 אחריה, וכולל את השבועות שדולגו ביניהם.
-const rows = [];
-let duty = 0, dutyShown = 0;
-for(let w = 0; dutyShown < N; w++){
-  const date = ANCHOR + w*7*DAY;
-  const note = skipMap.get(date);
-  const upcoming = date >= today;
-  if(note !== undefined){
-    if(upcoming) rows.push({date, skip:note});
-    continue;
+// מחזיר את התורנות הקרובה ועוד N-1 אחריה, כולל שבועות שבוטלו ביניהן.
+function compute(data, today){
+  const N = data.roster.length, anchor = toMs(data.anchor);
+  const skipMap = new Map(data.skips.map(s => [s.date, s.note]));
+  const notesOf = iso => data.notes.filter(n => n.date === iso).map(n => n.text);
+  const rows = [];
+  let duty = 0, shown = 0;
+  for(let w = 0; shown < N && w < 2000; w++){
+    const ms = anchor + w*7*DAY, iso = toIso(ms), upcoming = ms >= today;
+    if(skipMap.has(iso)){
+      if(upcoming) rows.push({ms, iso, skip: skipMap.get(iso) || 'אין תורן', notes: notesOf(iso)});
+      continue;
+    }
+    const base = data.roster[duty % N];
+    duty++;
+    if(upcoming){
+      const ov = data.overrides[iso];
+      rows.push({ms, iso, base, name: ov || base, changed: !!ov && ov !== base, notes: notesOf(iso)});
+      shown++;
+    }
   }
-  if(upcoming){ rows.push({date, name: ROSTER[duty % N]}); dutyShown++; }
-  duty++;
+  return rows;
 }
-const dutyRows = rows.filter(r => !r.skip);
-const cur = dutyRows[0], nxt = dutyRows[1];
 
-el('heroLabel').textContent = (cur.date === today) ? 'התורן היום' : 'התורן הקרוב';
-el('heroName').textContent = cur.name;
-el('heroDate').textContent = fmtLong(cur.date);
-el('heroNext').textContent = `אחריו: ${nxt.name} (${fmt(nxt.date)})`;
+// ===== תצוגה =====
+const state = { data: normalize(DEFAULT_DATA), rows: [] };
 
-const q = el('queue');
-rows.forEach(r => {
-  const li = document.createElement('li');
-  li.className = 'turn' + (r.skip ? ' off' : '');
-  const tag = r.skip ? '' : (r === cur ? 'הקרוב' : (r === dutyRows[N-1] ? 'סוף הרשימה' : ''));
-  li.innerHTML = `<span class="chip"></span><span class="who"></span><span class="tag"></span>`;
-  li.querySelector('.chip').textContent = fmt(r.date);
-  li.querySelector('.who').textContent = r.skip || r.name;
-  li.querySelector('.tag').textContent = tag;
-  q.appendChild(li);
+function render(){
+  const today = todayMs();
+  const rows = state.rows = compute(state.data, today);
+  const dutyRows = rows.filter(r => !r.skip);
+  const cur = dutyRows[0], nxt = dutyRows[1];
+
+  $('heroLabel').textContent = cur.ms === today ? 'התורן היום' : 'התורן הקרוב';
+  $('heroName').textContent = cur.name;
+  $('heroDate').textContent = fmtLong(cur.ms);
+  const heroBits = [];
+  if(cur.changed) heroBits.push(`במקום ${cur.base}`);
+  heroBits.push(...cur.notes);
+  $('heroNote').textContent = heroBits.join(' · ');
+  $('heroNote').hidden = heroBits.length === 0;
+  $('heroNext').textContent = nxt ? `אחריו: ${nxt.name} (${fmt(nxt.ms)})` : '';
+
+  const q = $('queue');
+  q.textContent = '';
+  rows.forEach(r => {
+    const li = document.createElement('li');
+    li.className = 'turn' + (r.skip ? ' off' : '');
+    const chip = document.createElement('span'); chip.className = 'chip'; chip.textContent = fmt(r.ms);
+    const who = document.createElement('div'); who.className = 'who';
+    who.append(document.createTextNode(r.skip || r.name));
+    if(r.changed){ const s = document.createElement('small'); s.textContent = `במקום ${r.base}`; who.append(s); }
+    r.notes.forEach(t => { const s = document.createElement('small'); s.textContent = t; who.append(s); });
+    const tag = document.createElement('span'); tag.className = 'tag';
+    tag.textContent = r.skip ? '' : (r === cur ? 'הקרוב' : (r === dutyRows[dutyRows.length-1] ? 'סוף הרשימה' : ''));
+    li.append(chip, who, tag);
+    q.append(li);
+  });
+  renderAdmin();
+}
+
+// ===== ניהול =====
+const repo = (() => {
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
+  const seg = location.pathname.split('/').filter(Boolean)[0];
+  return (m && seg) ? {owner: m[1], name: seg.replace(/\.html?$/,'')} : {owner: 'yakir91', name: 'food-shift-igp'};
+})();
+let token = '';
+try { token = localStorage.getItem('igp-gh-token') || ''; } catch(e){}
+
+function setStatus(msg, kind){
+  const s = $('status'); s.textContent = msg || ''; s.className = 'status' + (kind ? ' ' + kind : '');
+}
+function fillSelect(sel, rows, label){
+  const prev = sel.value;
+  sel.textContent = '';
+  rows.forEach(r => {
+    const o = document.createElement('option');
+    o.value = r.iso; o.textContent = `${fmt(r.ms)} – ${label(r)}`;
+    sel.append(o);
+  });
+  if(rows.some(r => r.iso === prev)) sel.value = prev;
+}
+function renderAdmin(){
+  const rows = state.rows, duty = rows.filter(r => !r.skip);
+  fillSelect($('skipDate'), duty, r => r.name);
+  fillSelect($('noteDate'), rows, r => r.skip || r.name);
+  fillSelect($('swapA'), duty, r => r.name);
+  fillSelect($('swapB'), duty, r => r.name);
+  if(duty.length > 1 && $('swapA').value === $('swapB').value) $('swapB').value = duty[1].iso;
+  fillSelect($('repDate'), duty, r => r.name);
+
+  const today = todayMs();
+  const items = [];
+  state.data.skips.forEach(s => items.push({iso:s.date, text:`ביטול: ${s.note || 'אין תורן'}`, del: mRemoveSkip(s.date)}));
+  state.data.notes.forEach(n => items.push({iso:n.date, text:`הערה: ${n.text}`, del: mRemoveNote(n.date, n.text)}));
+  Object.keys(state.data.overrides).forEach(iso => {
+    const row = rows.find(r => r.iso === iso);
+    items.push({iso, text: row && row.changed ? `${row.name} במקום ${row.base}` : `החלפה: ${state.data.overrides[iso]}`, del: mRemoveOverride(iso)});
+  });
+  const future = items.filter(i => toMs(i.iso) >= today).sort((a,b) => a.iso < b.iso ? -1 : 1);
+  const ul = $('changes'); ul.textContent = '';
+  if(!future.length){
+    const li = document.createElement('li'); li.textContent = 'אין שינויים עתידיים.'; li.style.color = 'var(--muted)'; ul.append(li);
+  }
+  future.forEach(i => {
+    const li = document.createElement('li');
+    const chip = document.createElement('span'); chip.className = 'chip'; chip.textContent = fmt(toMs(i.iso));
+    const txt = document.createElement('span'); txt.className = 'txt'; txt.textContent = i.text;
+    const b = document.createElement('button'); b.className = 'btn ghost small'; b.type = 'button'; b.textContent = 'ביטול שינוי';
+    b.addEventListener('click', () => save(i.del, 'ביטול שינוי ב-' + fmt(toMs(i.iso))));
+    li.append(chip, txt, b); ul.append(li);
+  });
+}
+
+// פעולות שינוי. כל אחת מקבלת את הנתונים העדכניים ביותר מהריפו ומשנה אותם.
+const mutators = {
+  addSkip(iso, note){
+    return d => {
+      const diff = toMs(iso) - toMs(d.anchor);
+      if(diff < 0 || diff % (7*DAY) !== 0) throw new Error('התאריך לא נמצא בלוח התורנויות');
+      if(d.skips.some(s => s.date === iso)) throw new Error('השבוע הזה כבר מבוטל');
+      d.skips.push({date: iso, note: note || 'אין תורן'});
+      delete d.overrides[iso];
+    };
+  },
+  addNote(iso, text){ return d => { d.notes.push({date: iso, text}); }; },
+  swap(isoA, isoB){
+    return d => {
+      if(isoA === isoB) throw new Error('צריך לבחור שני תאריכים שונים');
+      const rows = compute(d, todayMs());
+      const a = rows.find(r => r.iso === isoA && !r.skip), b = rows.find(r => r.iso === isoB && !r.skip);
+      if(!a || !b) throw new Error('אחד התאריכים לא נמצא בלוח');
+      const nameA = a.name, nameB = b.name;
+      setOverride(d, isoA, nameB, a.base);
+      setOverride(d, isoB, nameA, b.base);
+    };
+  },
+  replace(iso, name){
+    return d => {
+      const row = compute(d, todayMs()).find(r => r.iso === iso && !r.skip);
+      if(!row) throw new Error('התאריך לא נמצא בלוח');
+      setOverride(d, iso, name, row.base);
+    };
+  }
+};
+function setOverride(d, iso, name, base){
+  if(name === base) delete d.overrides[iso]; else d.overrides[iso] = name;
+}
+const mRemoveSkip = iso => d => { d.skips = d.skips.filter(s => s.date !== iso); };
+const mRemoveNote = (iso, text) => d => {
+  const i = d.notes.findIndex(n => n.date === iso && n.text === text);
+  if(i >= 0) d.notes.splice(i, 1);
+};
+const mRemoveOverride = iso => d => { delete d.overrides[iso]; };
+
+// ===== שמירה ל-GitHub =====
+const b64enc = s => { let bin = ''; new TextEncoder().encode(s).forEach(x => bin += String.fromCharCode(x)); return btoa(bin); };
+const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')), c => c.charCodeAt(0)));
+function gh(path, opts = {}){
+  return fetch(`https://api.github.com/repos/${repo.owner}/${repo.name}${path ? '/' + path : ''}`, {
+    ...opts, cache: 'no-store',
+    headers: {Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json',
+              'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {})}
+  });
+}
+function explain(res){
+  if(res.status === 401) return 'המפתח לא תקין או שפג תוקפו. התנתק והתחבר מחדש.';
+  if(res.status === 403 || res.status === 404) return 'למפתח אין הרשאה לערוך את הריפו. בדוק ש-Contents מוגדר Read and write ושהריפו נבחר.';
+  return `שגיאת GitHub (${res.status})`;
+}
+
+let busy = false;
+async function save(mutator, what){
+  if(busy) return false;
+  busy = true; document.querySelectorAll('#tools .btn').forEach(b => b.disabled = true);
+  setStatus('שומר…');
+  try{
+    let lastErr;
+    for(let attempt = 0; attempt < 3; attempt++){
+      const get = await gh(`contents/data.json?t=${Date.now()}`);
+      let latest, sha;
+      if(get.status === 404){ latest = normalize(state.data); }
+      else if(!get.ok){ throw new Error(explain(get)); }
+      else { const j = await get.json(); sha = j.sha; latest = normalize(JSON.parse(b64dec(j.content))); }
+      mutator(latest);
+      const body = {message: `עדכון תורנות: ${what}`, content: b64enc(JSON.stringify(latest, null, 2) + '\n')};
+      if(sha) body.sha = sha;
+      const put = await gh('contents/data.json', {method: 'PUT', body: JSON.stringify(body), headers: {'Content-Type': 'application/json'}});
+      if(put.ok){
+        state.data = latest; render();
+        setStatus('נשמר. באתר של כולם השינוי יופיע בעוד דקה-שתיים.', 'ok');
+        return true;
+      }
+      if(put.status === 409 || put.status === 422){ lastErr = new Error('הקובץ השתנה בינתיים, מנסה שוב'); continue; }
+      throw new Error(explain(put));
+    }
+    throw lastErr;
+  }catch(e){
+    setStatus(e.message || 'השמירה נכשלה', 'err');
+    return false;
+  }finally{
+    busy = false; document.querySelectorAll('#tools .btn').forEach(b => b.disabled = false);
+  }
+}
+
+function showAdminState(){
+  $('login').hidden = !!token;
+  $('tools').hidden = !token;
+}
+function openAdmin(){ $('admin').hidden = false; showAdminState(); $('admin').scrollIntoView({block:'start'}); }
+
+$('adminLink').addEventListener('click', e => { e.preventDefault(); if($('admin').hidden) openAdmin(); else $('admin').hidden = true; });
+$('loginBtn').addEventListener('click', async () => {
+  const t = $('tokenInput').value.trim();
+  if(!t) return;
+  token = t;
+  $('loginBtn').disabled = true;
+  try{
+    const r = await gh('');
+    if(!r.ok){ token = ''; alertLogin(explain(r)); return; }
+    try { localStorage.setItem('igp-gh-token', t); } catch(e){}
+    $('tokenInput').value = '';
+    showAdminState(); setStatus('מחובר. אפשר לערוך.', 'ok');
+  }catch(e){ token = ''; alertLogin('אין חיבור ל-GitHub. נסה שוב.'); }
+  finally{ $('loginBtn').disabled = false; }
 });
+function alertLogin(msg){
+  let p = $('loginMsg');
+  if(!p){ p = document.createElement('p'); p.id = 'loginMsg'; p.className = 'status err'; p.setAttribute('role','alert'); $('loginBtn').after(p); }
+  p.textContent = msg;
+}
+$('logoutBtn').addEventListener('click', () => {
+  token = ''; try { localStorage.removeItem('igp-gh-token'); } catch(e){}
+  const p = $('loginMsg'); if(p) p.remove();
+  showAdminState(); setStatus('');
+});
+
+$('skipBtn').addEventListener('click', () => {
+  const iso = $('skipDate').value; if(!iso) return;
+  const note = $('skipNote').value.trim() || 'אין תורן';
+  save(mutators.addSkip(iso, note), `ביטול ${fmt(toMs(iso))}`).then(ok => { if(ok) $('skipNote').value = ''; });
+});
+$('noteBtn').addEventListener('click', () => {
+  const iso = $('noteDate').value, text = $('noteText').value.trim();
+  if(!iso || !text){ setStatus('צריך לכתוב הערה', 'err'); return; }
+  save(mutators.addNote(iso, text), `הערה ל-${fmt(toMs(iso))}`).then(ok => { if(ok) $('noteText').value = ''; });
+});
+$('swapBtn').addEventListener('click', () => {
+  const a = $('swapA').value, b = $('swapB').value;
+  if(!a || !b || a === b){ setStatus('צריך לבחור שני תאריכים שונים', 'err'); return; }
+  save(mutators.swap(a, b), `החלפה בין ${fmt(toMs(a))} ל-${fmt(toMs(b))}`);
+});
+$('repBtn').addEventListener('click', () => {
+  const iso = $('repDate').value, name = $('repName').value.trim();
+  if(!iso || !name){ setStatus('צריך לכתוב שם מחליף', 'err'); return; }
+  save(mutators.replace(iso, name), `מחליף ב-${fmt(toMs(iso))}`).then(ok => { if(ok) $('repName').value = ''; });
+});
+
+// ===== טעינה =====
+async function loadData(){
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 5000);
+  try{
+    const r = await fetch('data.json?v=' + Date.now(), {cache: 'no-store', signal: ctl.signal});
+    if(!r.ok) throw new Error('bad status');
+    return normalize(await r.json());
+  }catch(e){
+    return normalize(DEFAULT_DATA);
+  }finally{ clearTimeout(timer); }
+}
+loadData().then(d => { state.data = d; render(); if(location.hash === '#admin') openAdmin(); });
 </script>
 </body>
 </html>

@@ -173,6 +173,16 @@ ul.shop li{margin:6px 0}
     </details>
 
     <details>
+      <summary>מחיקת תורנות בודדת</summary>
+      <div class="form">
+        <label for="dropDate">איזו תורנות למחוק</label>
+        <select id="dropDate"></select>
+        <button class="btn" id="dropBtn" type="button">מחיקה, כל מי שאחריה מתקדם שבוע אחורה</button>
+      </div>
+      <p class="note" style="margin:8px 0 0">התורנות נמחקת פעם אחת בלבד. בסבב הבא האדם חוזר למקומו.</p>
+    </details>
+
+    <details>
       <summary>שינוי שם של תורן בסבב</summary>
       <div class="form">
         <label for="renPerson">איזה תורן</label>
@@ -201,6 +211,7 @@ const DEFAULT_DATA = {
   roster: ["שרון","שלמה","אבי","מיימון","יקיריקו (יקיר חג׳אג׳)","לינה","חליל","קטי","ענת","אולגה",
            "יקיר חג׳אג׳","הגר","יקיריקו","יבגני","עירית","ברק","שוקי","יורי"],
   skips: [{date:"2026-11-06", note:"אליפות ישראל בגישוש – אין תורן"}],
+  drops: [],
   notes: [],
   overrides: {}
 };
@@ -225,6 +236,7 @@ function normalize(d){
     anchor: base.anchor,
     roster: base.roster.slice(),
     skips: Array.isArray(base.skips) ? base.skips.map(s => ({date:s.date, note:s.note})) : [],
+    drops: Array.isArray(base.drops) ? base.drops.map(x => ({date:x.date, name:x.name})) : [],
     notes: Array.isArray(base.notes) ? base.notes.map(n => ({date:n.date, text:n.text})) : [],
     overrides: (base.overrides && typeof base.overrides === 'object') ? {...base.overrides} : {}
   };
@@ -235,6 +247,7 @@ function normalize(d){
 function compute(data, today){
   const N = data.roster.length, anchor = toMs(data.anchor);
   const skipMap = new Map(data.skips.map(s => [s.date, s.note]));
+  const dropSet = new Set(data.drops.map(x => x.date));
   const notesOf = iso => data.notes.filter(n => n.date === iso).map(n => n.text);
   const rows = [];
   let duty = 0, shown = 0;
@@ -244,6 +257,8 @@ function compute(data, today){
       if(upcoming) rows.push({ms, iso, skip: skipMap.get(iso) || 'אין תורן', notes: notesOf(iso)});
       continue;
     }
+    // תורנות שנמחקה: מי שהיה אמור לשרת בתאריך הזה מדולג, והבא אחריו עולה במקומו
+    if(dropSet.has(iso)) duty++;
     const base = data.roster[duty % N];
     duty++;
     if(upcoming){
@@ -322,6 +337,7 @@ function renderAdmin(){
   fillSelect($('swapB'), duty, r => r.name);
   if(duty.length > 1 && $('swapA').value === $('swapB').value) $('swapB').value = duty[1].iso;
   fillSelect($('repDate'), duty, r => r.name);
+  fillSelect($('dropDate'), duty, r => r.name);
   const rp = $('renPerson'), prevRen = rp.value;
   rp.textContent = '';
   state.data.roster.forEach((n, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = n; rp.append(o); });
@@ -330,6 +346,7 @@ function renderAdmin(){
   const today = todayMs();
   const items = [];
   state.data.skips.forEach(s => items.push({iso:s.date, text:`ביטול: ${s.note || 'אין תורן'}`, del: mRemoveSkip(s.date)}));
+  state.data.drops.forEach(x => items.push({iso:x.date, text:`נמחקה התורנות של ${x.name}`, del: mRemoveDrop(x.date)}));
   state.data.notes.forEach(n => items.push({iso:n.date, text:`הערה: ${n.text}`, del: mRemoveNote(n.date, n.text)}));
   Object.keys(state.data.overrides).forEach(iso => {
     const row = rows.find(r => r.iso === iso);
@@ -361,6 +378,14 @@ const mutators = {
       delete d.overrides[iso];
     };
   },
+  addDrop(iso){
+    return d => {
+      const row = compute(d, todayMs()).find(r => r.iso === iso && !r.skip);
+      if(!row) throw new Error('התאריך לא נמצא בלוח');
+      if(d.overrides[iso]) throw new Error('יש החלפה בתאריך הזה. בטל אותה קודם');
+      d.drops.push({date: iso, name: row.base});
+    };
+  },
   addNote(iso, text){ return d => { d.notes.push({date: iso, text}); }; },
   swap(isoA, isoB){
     return d => {
@@ -377,6 +402,7 @@ const mutators = {
     return d => {
       if(d.roster[idx] !== oldName) throw new Error('הרשימה השתנתה בינתיים, נסה שוב');
       d.roster[idx] = newName;
+      d.drops.forEach(x => { if(x.name === oldName) x.name = newName; });
       Object.keys(d.overrides).forEach(k => { if(d.overrides[k] === oldName) d.overrides[k] = newName; });
     };
   },
@@ -396,6 +422,7 @@ const mRemoveNote = (iso, text) => d => {
   const i = d.notes.findIndex(n => n.date === iso && n.text === text);
   if(i >= 0) d.notes.splice(i, 1);
 };
+const mRemoveDrop = iso => d => { d.drops = d.drops.filter(x => x.date !== iso); };
 const mRemoveOverride = iso => d => { delete d.overrides[iso]; };
 
 // ===== שמירה ל-GitHub =====
@@ -500,6 +527,11 @@ $('renBtn').addEventListener('click', () => {
   if(oldName === undefined || !name){ setStatus('צריך לכתוב שם חדש', 'err'); return; }
   if(name === oldName){ setStatus('השם זהה לשם הקיים', 'err'); return; }
   save(mutators.rename(idx, oldName, name), `שינוי שם: ${oldName} ל-${name}`).then(ok => { if(ok) $('renName').value = ''; });
+});
+$('dropBtn').addEventListener('click', () => {
+  const iso = $('dropDate').value; if(!iso) return;
+  const row = state.rows.find(r => r.iso === iso);
+  save(mutators.addDrop(iso), `מחיקת תורנות ${row ? row.name + ' ' : ''}ב-${fmt(toMs(iso))}`);
 });
 $('repBtn').addEventListener('click', () => {
   const iso = $('repDate').value, name = $('repName').value.trim();
